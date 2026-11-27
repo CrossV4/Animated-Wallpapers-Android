@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Native Video Duvar Kağıdı</string>
+    <string name="wallpaper_label">Native Video Duvar Kağıdı</string>
+    <string name="wallpaper_description">Tam ekran kamera çentiği destekli, en düşük CPU kullanımlı native OpenGL ES Video, GIF ve APNG duvar kağıdı.</string>
+
+    <string name="mode_fill">Tam Doldur</string>
+    <string name="mode_fit">Sığdır</string>
+    <string name="mode_stretch">Uzat</string>
+    <string name="mode_original">Orijinal</string>
+
+    <string name="desc_fill">Siyah boşluk bırakmadan kamera deliği ve sistem çubuklarının arkasına taşarak tam ekranı doldurur.</string>
+    <string name="desc_fit">En-boy oranını koruyarak tüm medyayı ekran içine sığdırır.</string>
+    <string name="desc_stretch">En ve boyu bağımsız esneterek tüm ekran kenarlarına yayar.</string>
+    <string name="desc_original">Medyayı kendi doğal piksel boyutunda (1:1) ortalayarak oynatır.</string>
+
+    <string name="btn_select_video">Medya Seç</string>
+    <string name="btn_set_wallpaper">Duvar Kağıdı Yap</string>
+    <string name="btn_reset_center">Ortala</string>
+
+    <string name="empty_title">Henüz Medya Seçilmedi</string>
+    <string name="empty_subtitle">Durum çubuğu, navigasyon ve kamera deliği dahil tam ekran önizleme için Video, GIF veya APNG seçin.</string>
+    <string name="importing_video">Düşük CPU oynatma için optimize ediliyor…</string>
+    <string name="import_failed">Seçilen dosya yüklenemedi.</string>
+    <string name="wallpaper_picker_unavailable">Bu cihazda canlı duvar kağıdı seçici desteklenmiyor.</string>
+    <string name="tap_to_toggle_hud">Kontrolleri gizle/göster için dokun</string>
+    <string name="drag_and_tap_hint">%1$s Taşan alanı kaydırarak konumlandır · Gizle: dokun</string>
+    <string name="badge_muted">Sessiz · Donanım Çözücü</string>
+    <string name="badge_raw_muted">Sesi Kapalı · Donanım</string>
+    <string name="badge_gif">GIF · Donanım Çözücü</string>
+    <string name="badge_apng">APNG · Donanım Çözücü</string>
+</resources>

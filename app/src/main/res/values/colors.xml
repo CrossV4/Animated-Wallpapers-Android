@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="oled_black">#000000</color>
+    <color name="hud_surface">#CC101318</color>
+    <color name="hud_border">#26FFFFFF</color>
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_secondary">#B3FFFFFF</color>
+    <color name="accent_blue">#3B82F6</color>
+    <color name="launcher_bg">#0F172A</color>
+</resources>

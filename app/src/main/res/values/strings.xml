@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Native Video Wallpaper</string>
+    <string name="wallpaper_label">Native Video Wallpaper</string>
+    <string name="wallpaper_description">Ultra-low CPU native OpenGL ES video, GIF &amp; APNG live wallpaper with full-screen cutout support.</string>
+
+    <string name="mode_fill">Fill</string>
+    <string name="mode_fit">Fit</string>
+    <string name="mode_stretch">Stretch</string>
+    <string name="mode_original">Original</string>
+
+    <string name="desc_fill">Zooms in to fill the entire screen behind bars &amp; camera cutout with zero black bars.</string>
+    <string name="desc_fit">Shows the full media inside the screen while preserving aspect ratio.</string>
+    <string name="desc_stretch">Stretches width and height independently to touch all screen edges.</string>
+    <string name="desc_original">Renders native 1:1 pixels centered on the display.</string>
+
+    <string name="btn_select_video">Select Media</string>
+    <string name="btn_set_wallpaper">Set Live Wallpaper</string>
+    <string name="btn_reset_center">Center</string>
+
+    <string name="empty_title">No Media Selected</string>
+    <string name="empty_subtitle">Pick a Video, GIF, or APNG to preview edge-to-edge across status bar, navigation bar, and camera cutout.</string>
+    <string name="importing_video">Optimizing media for low-CPU playback…</string>
+    <string name="import_failed">Could not load the selected media file.</string>
+    <string name="wallpaper_picker_unavailable">Live wallpaper picker is not supported on this device.</string>
+    <string name="tap_to_toggle_hud">Tap preview to hide/show controls</string>
+    <string name="drag_and_tap_hint">%1$s Drag overflow to position · Tap to hide</string>
+    <string name="badge_muted">Silent · HW Decode</string>
+    <string name="badge_raw_muted">Muted · HW Decode</string>
+    <string name="badge_gif">GIF · HW Decode</string>
+    <string name="badge_apng">APNG · HW Decode</string>
+</resources>

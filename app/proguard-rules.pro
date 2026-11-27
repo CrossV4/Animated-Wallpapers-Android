@@ -1,0 +1,4 @@
+-keep public class com.onelayf.animatedwallpaper.VideoWallpaperService
+-keep public class com.onelayf.animatedwallpaper.VideoWallpaperService$* { *; }
+-keep public class com.onelayf.animatedwallpaper.MainActivity
+-keep enum com.onelayf.animatedwallpaper.ScaleMode { *; }
