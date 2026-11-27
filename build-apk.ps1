@@ -1,5 +1,15 @@
+param(
+    [ValidateSet("Debug", "Release")]
+    [string]$BuildType = "Debug",
+    [string]$KeystorePath = "",
+    [string]$KeyAlias = "",
+    [string]$KeystorePass = "",
+    [string]$KeyPass = ""
+)
+
 $ErrorActionPreference = "Stop"
 
+$IsRelease = ($BuildType -eq "Release")
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $ProjectRoot
 
@@ -72,10 +82,29 @@ $ResFlatDir = Join-Path $BuildDir "res-flat"
 $GenDir = Join-Path $BuildDir "gen"
 $ClassesDir = Join-Path $BuildDir "classes"
 $DexDir = Join-Path $BuildDir "dex"
-$UnalignedApk = Join-Path $BuildDir "unsigned-unaligned.apk"
-$AlignedApk = Join-Path $BuildDir "unsigned-aligned.apk"
-$FinalApk = Join-Path $BuildDir "NativeVideoWallpaper-debug.apk"
-$Keystore = Join-Path $BuildDir "debug.keystore"
+$ApkSuffix = if ($IsRelease) { "release" } else { "debug" }
+$UnalignedApk = Join-Path $BuildDir "unsigned-$ApkSuffix-unaligned.apk"
+$AlignedApk = Join-Path $BuildDir "unsigned-$ApkSuffix-aligned.apk"
+$FinalApk = Join-Path $BuildDir "NativeVideoWallpaper-$ApkSuffix.apk"
+
+if ($KeystorePath) {
+    $Keystore = $KeystorePath
+    $EffectiveAlias = if ($KeyAlias) { $KeyAlias } else { "onelayf_release" }
+    $EffectiveStorePass = if ($KeystorePass) { $KeystorePass } else { "onelayf_release" }
+    $EffectiveKeyPass = if ($KeyPass) { $KeyPass } else { $EffectiveStorePass }
+} elseif ($IsRelease) {
+    $Keystore = Join-Path $BuildDir "release.keystore"
+    $EffectiveAlias = if ($KeyAlias) { $KeyAlias } else { "onelayf_release" }
+    $EffectiveStorePass = if ($KeystorePass) { $KeystorePass } else { "onelayf_release" }
+    $EffectiveKeyPass = if ($KeyPass) { $KeyPass } else { $EffectiveStorePass }
+    $KeystoreDName = "CN=CrossV4,O=OneLayf,C=TR"
+} else {
+    $Keystore = Join-Path $BuildDir "debug.keystore"
+    $EffectiveAlias = "androiddebugkey"
+    $EffectiveStorePass = "android"
+    $EffectiveKeyPass = "android"
+    $KeystoreDName = "CN=Android Debug,O=Android,C=US"
+}
 
 foreach ($dir in @($TestClassesDir, $ResFlatDir, $GenDir, $ClassesDir, $DexDir)) {
     if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
@@ -85,6 +114,7 @@ foreach ($f in @($UnalignedApk, $AlignedApk, $FinalApk)) {
     if (Test-Path $f) { Remove-Item -Force $f }
 }
 
+Write-Host "=== Building $BuildType APK ===" -ForegroundColor Magenta
 Write-Host "[1/8] Running JVM unit tests (ScaleCalculatorTest + AnimatedDecodersTest)..." -ForegroundColor Cyan
 $TestSources = @(
     (Join-Path $ProjectRoot "app\src\main\java\com\onelayf\animatedwallpaper\ScaleMode.java"),
@@ -133,12 +163,14 @@ Write-Host "[4/8] Compiling pure native Java sources (-Xlint:all)..." -Foregroun
 $JavaSources = @()
 $JavaSources += Get-ChildItem -Path $GenDir -Recurse -Filter "*.java" | ForEach-Object { $_.FullName }
 $JavaSources += Get-ChildItem -Path (Join-Path $ProjectRoot "app\src\main\java") -Recurse -Filter "*.java" | ForEach-Object { $_.FullName }
-& $Javac -source 11 -target 11 -encoding UTF-8 -Xlint:all -classpath $PlatformJar -d $ClassesDir @JavaSources
+$DebugFlag = if ($IsRelease) { "-g:none" } else { "-g" }
+& $Javac -source 11 -target 11 -encoding UTF-8 $DebugFlag -Xlint:all -classpath $PlatformJar -d $ClassesDir @JavaSources
 if ($LASTEXITCODE -ne 0) { throw "javac compilation failed." }
 
-Write-Host "[5/8] Converting bytecode to DEX with d8 (min-api 24)..." -ForegroundColor Cyan
+Write-Host "[5/8] Converting bytecode to DEX with d8 ($BuildType, min-api 24)..." -ForegroundColor Cyan
 $ClassFiles = Get-ChildItem -Path $ClassesDir -Recurse -Filter "*.class" | ForEach-Object { $_.FullName }
-& $D8 --min-api 24 --lib $PlatformJar --output $DexDir @ClassFiles
+$D8Mode = if ($IsRelease) { "--release" } else { "--debug" }
+& $D8 $D8Mode --min-api 24 --lib $PlatformJar --output $DexDir @ClassFiles
 if ($LASTEXITCODE -ne 0) { throw "d8 failed." }
 
 Write-Host "[6/8] Packaging classes.dex into APK..." -ForegroundColor Cyan
@@ -151,24 +183,27 @@ if ($LASTEXITCODE -ne 0) { throw "zipalign failed." }
 
 Write-Host "[8/8] Signing and verifying APK with apksigner..." -ForegroundColor Cyan
 if (-not (Test-Path $Keystore)) {
+    if ($KeystorePath) {
+        throw "Provided keystore not found: $KeystorePath"
+    }
     & $Keytool -genkeypair `
         -v `
         -keystore $Keystore `
-        -storepass android `
-        -alias androiddebugkey `
-        -keypass android `
+        -storepass $EffectiveStorePass `
+        -alias $EffectiveAlias `
+        -keypass $EffectiveKeyPass `
         -keyalg RSA `
         -keysize 2048 `
         -validity 10000 `
-        -dname "CN=Android Debug,O=Android,C=US" | Out-Null
+        -dname $KeystoreDName | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "keytool keystore generation failed." }
 }
 
 & $ApkSigner sign `
     --ks $Keystore `
-    --ks-pass "pass:android" `
-    --key-pass "pass:android" `
-    --ks-key-alias androiddebugkey `
+    --ks-pass "pass:$EffectiveStorePass" `
+    --key-pass "pass:$EffectiveKeyPass" `
+    --ks-key-alias $EffectiveAlias `
     --out $FinalApk `
     $AlignedApk
 if ($LASTEXITCODE -ne 0) { throw "apksigner sign failed." }
@@ -181,5 +216,5 @@ Write-Host "`n--- APK Manifest Permissions Check ---" -ForegroundColor Cyan
 if ($LASTEXITCODE -ne 0) { throw "aapt2 dump permissions failed." }
 
 $ApkInfo = Get-Item $FinalApk
-Write-Host "`nSUCCESS: Built $($ApkInfo.FullName) ($([Math]::Round($ApkInfo.Length / 1KB, 2)) KB)" -ForegroundColor Green
+Write-Host "`nSUCCESS ($BuildType): Built $($ApkInfo.FullName) ($([Math]::Round($ApkInfo.Length / 1KB, 2)) KB)" -ForegroundColor Green
 Write-Host "Install on device via: adb install -r `"$($ApkInfo.FullName)`"" -ForegroundColor Gray
